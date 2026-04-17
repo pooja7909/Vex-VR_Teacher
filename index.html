@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEX VR Block Coding — Teacher Solution Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #faf8f4; --surface: #ffffff; --surface2: #f3f0ea;
+    --border: #e5e0d6; --border-dark: #c8c2b4;
+    --text: #1a1714; --muted: #7a736a; --hint: #a89f94;
+    --accent: #c0392b; --green: #27ae60; --amber: #e67e22; --blue: #2980b9;
+    --serif: 'DM Serif Display', serif; --sans: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 32px; }
+
+  .top-bar { background: var(--accent); color: white; padding: 10px 32px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top-bar-left { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
+  .top-bar-badge { font-family: var(--mono); font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 2px; letter-spacing: 0.1em; }
+
+  header { padding: 52px 0 40px; border-bottom: 2px solid var(--text); }
+  .eyebrow { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-family: var(--serif); font-size: clamp(36px, 5.5vw, 64px); line-height: 1.0; letter-spacing: -0.01em; margin-bottom: 20px; }
+  h1 em { color: var(--accent); font-style: italic; }
+  .header-desc { font-size: 15px; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 24px; }
+  .warn-box { display: inline-flex; align-items: flex-start; gap: 10px; background: #fff8f0; border: 1px solid #f0c080; border-left: 3px solid var(--amber); border-radius: 4px; padding: 12px 16px; font-size: 13px; color: #6b4c10; max-width: 560px; }
+
+  .meta-table { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin: 32px 0; background: var(--surface); }
+  .meta-cell { padding: 16px 20px; border-right: 1px solid var(--border); }
+  .meta-cell:last-child { border-right: none; }
+  .meta-key { font-family: var(--mono); font-size: 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
+  .meta-val { font-size: 20px; font-weight: 600; }
+
+  /* Block legend */
+  .block-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 32px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+
+  .tasks-list { padding-bottom: 80px; }
+
+  /* TASK SECTION */
+  .task-section { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); margin-bottom: 20px; overflow: hidden; transition: box-shadow 0.2s; }
+  .task-section:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .task-section.open { box-shadow: 0 4px 20px rgba(0,0,0,0.09); }
+
+  .task-hdr { display: flex; align-items: stretch; cursor: pointer; user-select: none; }
+  .task-stripe { width: 56px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 18px; font-weight: 500; flex-shrink: 0; border-right: 1px solid var(--border); }
+  .lvl-beginner .task-stripe { background: #f0faf4; color: var(--green); }
+  .lvl-intermediate .task-stripe { background: #fff8f0; color: var(--amber); }
+  .lvl-advanced .task-stripe { background: #fdf0f0; color: var(--accent); }
+  .task-hdr-main { flex: 1; padding: 18px 20px; }
+  .task-hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .task-title { font-family: var(--serif); font-size: 22px; }
+  .toggle-btn { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .arr { display: inline-block; transition: transform 0.25s; }
+  .task-section.open .arr { transform: rotate(180deg); }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-family: var(--mono); font-size: 10px; padding: 3px 9px; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid transparent; }
+  .badge-beginner { background: #f0faf4; color: var(--green); border-color: #c5e8d3; }
+  .badge-intermediate { background: #fff8f0; color: var(--amber); border-color: #f0d090; }
+  .badge-advanced { background: #fdf0f0; color: var(--accent); border-color: #f0c0c0; }
+  .badge-cat { background: var(--surface2); color: var(--muted); border-color: var(--border); }
+
+  /* BODY */
+  .task-body { display: none; border-top: 1px solid var(--border); }
+  .task-section.open .task-body { display: block; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; }
+  .panel { padding: 22px 24px; }
+  .panel + .panel { border-left: 1px solid var(--border); }
+  .panel-title { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--hint); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .desc-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+  .info-list { list-style: none; }
+  .info-list li { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+  .info-list li:last-child { border-bottom: none; }
+  .li-key { color: var(--hint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; min-width: 78px; padding-top: 2px; flex-shrink: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-family: var(--mono); font-size: 11px; padding: 4px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 2px; color: var(--muted); }
+
+  /* RUBRIC */
+  .rubric-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 10px; }
+  .rubric-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; }
+  .rubric-score { font-family: var(--serif); font-size: 26px; color: var(--text); margin-bottom: 3px; }
+  .rubric-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .rubric-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* BLOCK SOLUTION */
+  .solution-section { border-top: 1px solid var(--border); background: #1a1a2e; padding: 20px 24px; }
+  .sol-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .sol-label { font-family: var(--mono); font-size: 11px; color: #7a8ab0; letter-spacing: 0.12em; text-transform: uppercase; }
+  .sol-note { font-family: var(--mono); font-size: 11px; color: #4a8; background: rgba(74,170,100,0.12); border: 1px solid rgba(74,170,100,0.25); padding: 3px 10px; border-radius: 2px; }
+
+  .block-stack { display: flex; flex-direction: column; gap: 3px; }
+  .vblock {
+    display: inline-flex; align-items: center; gap: 7px;
+    border-radius: 5px; padding: 7px 16px 7px 10px;
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    color: white; min-width: 200px; max-width: 640px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .vblock::before { content: ''; display: block; width: 8px; height: 16px; border-radius: 2px; background: rgba(0,0,0,0.22); flex-shrink: 0; }
+  .vblock.i1 { margin-left: 22px; }
+  .vblock.i2 { margin-left: 44px; }
+  .vblock.comment { background: transparent !important; box-shadow: none; color: #5a6a8a; font-style: italic; font-size: 11px; padding-left: 0; }
+  .vblock.comment::before { display: none; }
+  .b-motion { background: #4C97FF; }
+  .b-control { background: #FFAB19; color: #2a1500; }
+  .b-sensor { background: #5CB1D6; color: #051520; }
+  .b-event { background: #FFBF00; color: #2a1500; }
+  .b-looks { background: #9966FF; }
+  .b-operator { background: #59C059; color: #0a2000; }
+  .b-myblock { background: #FF6680; }
+
+  /* The notch connector effect */
+  .vblock.cap-top { border-radius: 5px 5px 5px 5px; }
+  .has-body { border-radius: 5px 5px 0 5px; }
+
+  /* TEACHER NOTES */
+  .notes-section { border-top: 1px solid var(--border); background: #fffcf0; padding: 20px 24px; }
+  .note-item { display: flex; gap: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+  .note-item:last-child { margin-bottom: 0; }
+  .note-dot { width: 20px; height: 20px; background: #fff3cd; border: 1px solid #f0d060; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; color: #8a6000; }
+
+  footer { border-top: 2px solid var(--text); padding: 28px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .footer-text { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .fa { color: var(--accent); }
+  .sr-only { position: absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+  @media(max-width:700px) { .two-col{grid-template-columns:1fr} .panel+.panel{border-left:none;border-top:1px solid var(--border)} .meta-table{grid-template-columns:1fr 1fr} .rubric-grid{grid-template-columns:1fr} h1{font-size:32px} .wrap{padding:0 16px} }
+</style>
+</head>
+<body>
+<h1 class="sr-only">VEX VR Block Coding Teacher Solution Guide — 10 tasks</h1>
+
+<div class="top-bar">
+  <span class="top-bar-left">&#128274; VEX VR Block Coding &mdash; Educator Resource &nbsp;|&nbsp; Confidential</span>
+  <span class="top-bar-badge">TEACHER EDITION</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Solution Guide &mdash; VEX VR Block Coding</p>
+    <h1>10 Capstone Tasks<br><em>Block Solutions &amp; Rubrics</em></h1>
+    <p class="header-desc">Complete block-by-block solutions, grading rubrics, and teaching notes for all 10 student missions. Each solution uses only VEX VR block coding — no text code.</p>
+    <div class="warn-box">
+      <span>&#9888;</span>
+      <span>Do not share this guide with students. Solutions are for instructor assessment and guided review only.</span>
+    </div>
+  </header>
+
+  <div class="meta-table">
+    <div class="meta-cell"><div class="meta-key">Total tasks</div><div class="meta-val">10</div></div>
+    <div class="meta-cell"><div class="meta-key">Coding mode</div><div class="meta-val">Blocks</div></div>
+    <div class="meta-cell"><div class="meta-key">Time per task</div><div class="meta-val">~1 hr</div></div>
+    <div class="meta-cell" style="border:none"><div class="meta-key">Max score</div><div class="meta-val">100 pts</div></div>
+  </div>
+
+  <div class="block-legend">
+    <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:4px">Block colour key:</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#FFBF00"></span>Events</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#4C97FF"></span>Motion</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#FFAB19"></span>Control</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#9966FF"></span>Looks / Screen</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#5CB1D6"></span>Sensors</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#59C059"></span>Operators / Variables</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#FF6680"></span>My Blocks</span>
+  </div>
+
+  <div class="tasks-list" id="tlist"></div>
+
+  <footer>
+    <span class="footer-text">VEX VR <span class="fa">// TEACHER EDITION &mdash; CONFIDENTIAL</span></span>
+    <span class="footer-text">Click any task to expand solution &amp; rubric</span>
+  </footer>
+</div>
+
+<script>
+const T = [
+  {
+    id:1, title:"Straight-line speedster", level:"beginner", cat:"Drivetrain",
+    desc:"Students use 'drive forward for ___ mm' blocks and iteratively adjust the distance value until the robot stops within 2 cm of the finish line. The key learning is that values must be tuned — the first guess is rarely correct.",
+    obj:"Stop within 2 cm of the finish line, 3 times in a row",
+    del:"Block program screenshot + overhead photo of robot on the line",
+    skills:["Drive forward block","Stop driving block","Iterative value adjustment","Repeat for consistency"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"Stops within 2 cm on 3 consecutive attempts, program is clean"},
+      {score:"3/4", label:"Good", desc:"Stops within 5 cm or only 2 of 3 successful attempts documented"},
+      {score:"1–2/4", label:"Needs work", desc:"Robot doesn't reliably stop near the line or no screenshot provided"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"comment", l:"// Tune the mm value until robot lands on the line"},
+      {t:"b-motion", l:"drive forward for 500 mm", i:1},
+      {t:"b-motion", l:"stop driving", i:1},
+      {t:"b-looks", l:"print 'Done!' on Brain screen", i:1}
+    ],
+    solNote:"Accepted range: 480–520 mm depending on field calibration.",
+    tips:[
+      "Encourage students to write down each attempt value — this introduces the idea of a tuning log.",
+      "Students who overshoot should be guided to reduce by 20 mm at a time rather than wild guesses.",
+      "Accept any value that achieves the 2 cm tolerance — there is no single 'correct' number."
+    ]
+  },
+  {
+    id:2, title:"Square patrol", level:"beginner", cat:"Drivetrain",
+    desc:"Students must combine drive and turn blocks inside a Repeat (4) block to produce a square. The challenge is discovering that a 90° turn with driveFor doesn't always mean exactly 90° visually — slight tuning is expected.",
+    obj:"Robot returns to its exact starting tile after completing the square",
+    del:"Block program screenshot + overhead photo clearly showing the square path",
+    skills:["Drive forward block","Turn right block","Repeat block","Sequence inside a loop"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"Perfect square visible in photo, uses Repeat block (not 4 separate copies)"},
+      {score:"3/4", label:"Good", desc:"Square shape mostly correct but student copy-pasted 4 times instead of using Repeat"},
+      {score:"1–2/4", label:"Developing", desc:"Shape is not a square or robot doesn't return to start"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"repeat 4 times"},
+      {t:"comment", l:"  // These two blocks run 4 times"},
+      {t:"b-motion", l:"drive forward for 400 mm", i:1},
+      {t:"b-motion", l:"turn right for 90 degrees", i:1}
+    ],
+    solNote:"Key: Repeat block is required for full marks — 4 copy-pasted blocks is not the same concept.",
+    tips:[
+      "Common mistake: students use 'turn for 90 degrees' but the robot turns slightly less or more due to speed. Acceptable fix: adjust turn value to 87–93 degrees.",
+      "If a student used 4 separate blocks instead of Repeat, acknowledge it works but explain why loops are better — then ask them to fix it for full marks.",
+      "Photo evidence must clearly show 4 sides — overhead screenshot from VEX VR is sufficient."
+    ]
+  },
+  {
+    id:3, title:"Color tile spotter", level:"beginner", cat:"Sensors",
+    desc:"Students use the Color Sensor block inside an If/Else chain to identify tile colors and display them on the Brain screen. This is their first introduction to sensor-driven decisions.",
+    obj:"Correctly identify and display all 3 tile colors with zero incorrect readings",
+    del:"Block program screenshot + 3 screenshots showing each color displayed correctly",
+    skills:["Color sensor block","If / Else if / Else structure","Print to Brain screen","Sensor-driven logic"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"All 3 colors correctly identified, If/Else chain used, 3 screenshots provided"},
+      {score:"3/4", label:"Good", desc:"2 of 3 colors work, or program uses 3 separate If blocks instead of If/Else chain"},
+      {score:"1–2/4", label:"Developing", desc:"Only 1 color detected or sensor block not used correctly"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"forever"},
+      {t:"b-control", l:"if [color sensor] = red", i:1},
+      {t:"b-looks", l:"print 'RED' on Brain screen", i:2},
+      {t:"b-control", l:"else if [color sensor] = green", i:1},
+      {t:"b-looks", l:"print 'GREEN' on Brain screen", i:2},
+      {t:"b-control", l:"else if [color sensor] = blue", i:1},
+      {t:"b-looks", l:"print 'BLUE' on Brain screen", i:2},
+      {t:"b-control", l:"else", i:1},
+      {t:"b-looks", l:"print 'Unknown' on Brain screen", i:2}
+    ],
+    solNote:"Use a Forever loop so the display updates continuously as the robot moves over different tiles.",
+    tips:[
+      "A common mistake is placing the print block outside the If — it prints regardless of the sensor reading. Walk students through the indentation carefully.",
+      "Reinforce that using an Else If chain is better than three separate If blocks — they should understand why (only one branch runs).",
+      "The 'else: Unknown' case is optional but gives great teaching opportunity about handling unexpected inputs."
+    ]
+  },
+  {
+    id:4, title:"Distance keeper", level:"intermediate", cat:"Sensors",
+    desc:"Students implement a reactive control loop using the Distance Sensor to maintain exactly 200 mm from any object. This introduces the core concept of sensor-feedback loops and thresholds (lower bound, upper bound, dead zone).",
+    obj:"Robot holds 200 mm gap from a moving wall object for 30 continuous seconds",
+    del:"Block program screenshot + screen-recording demo",
+    skills:["Distance sensor block","Forever loop","If/Else if/Else for 3 zones","Drive forward & backward blocks","Dead zone concept"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"Robot maintains gap with both forward and backward correction, 3-zone logic present"},
+      {score:"3/4", label:"Good", desc:"Robot mostly holds gap but only handles one direction (forward or back, not both)"},
+      {score:"1–2/4", label:"Developing", desc:"Robot reacts but oscillates badly or only works in one extreme condition"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"forever"},
+      {t:"comment", l:"  // Lower bound: too close — reverse"},
+      {t:"b-control", l:"if [distance sensor] < 180 mm", i:1},
+      {t:"b-motion", l:"drive backward", i:2},
+      {t:"comment", l:"  // Upper bound: too far — advance"},
+      {t:"b-control", l:"else if [distance sensor] > 220 mm", i:1},
+      {t:"b-motion", l:"drive forward", i:2},
+      {t:"comment", l:"  // Dead zone: within tolerance — stop"},
+      {t:"b-control", l:"else", i:1},
+      {t:"b-motion", l:"stop driving", i:2}
+    ],
+    solNote:"The 180–220 mm dead zone prevents oscillation. Narrower zones (e.g. 195–205) cause jitter — discuss this trade-off.",
+    tips:[
+      "Students who set the threshold to exactly 200 in both directions (< 200 / > 200) will get oscillation. This is a great teachable moment about dead zones.",
+      "Slower drive speeds make the demo more stable — suggest setting motor speed to 30–40% if the robot is jerky.",
+      "Ask students: 'What would happen if you removed the Else (stop) branch?' — this tests deeper understanding."
+    ]
+  },
+  {
+    id:5, title:"Line follower", level:"intermediate", cat:"Line Tracking",
+    desc:"Students build a differential steering loop using the Eye (line tracker) sensor. By independently controlling left and right motor speeds, the robot steers along a curved black line. The core concept is error-correction: when the line is on the left, speed up the right motor and slow the left.",
+    obj:"Complete one full lap of the line track without leaving the line",
+    del:"Block program + written explanation of how the If/Else steering logic works",
+    skills:["Eye sensor block","Left motor / Right motor speed blocks","Differential steering logic","Threshold tuning","Forever loop"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"Completes lap reliably, uses differential motor speeds, written explanation correct"},
+      {score:"3/4", label:"Good", desc:"Completes most of the lap but loses line on tight corners, or explanation missing"},
+      {score:"1–2/4", label:"Developing", desc:"Robot follows line briefly but loses it, or uses stop/go logic instead of steering"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"forever"},
+      {t:"comment", l:"  // Left eye sees line: steer right"},
+      {t:"b-control", l:"if [left eye] detects line", i:1},
+      {t:"b-motion", l:"set left motor speed to 40%", i:2},
+      {t:"b-motion", l:"set right motor speed to 70%", i:2},
+      {t:"comment", l:"  // Right eye sees line: steer left"},
+      {t:"b-control", l:"else if [right eye] detects line", i:1},
+      {t:"b-motion", l:"set left motor speed to 70%", i:2},
+      {t:"b-motion", l:"set right motor speed to 40%", i:2},
+      {t:"comment", l:"  // Both on line: drive straight"},
+      {t:"b-control", l:"else", i:1},
+      {t:"b-motion", l:"set both motors to 60%", i:2}
+    ],
+    solNote:"Speeds of 40/70 work well. Students may use different values — accept any pair with ~30% difference that achieves reliable steering.",
+    tips:[
+      "The single most common mistake is using 'drive forward' instead of individual motor speed blocks — 'drive forward' doesn't allow differential steering.",
+      "Students who use very high speeds (80%+) will overshoot corners. Guide them to lower speeds first, then optimize.",
+      "The written explanation is a key deliverable — check that students understand why the steering reverses depending on which sensor detects the line."
+    ]
+  },
+  {
+    id:6, title:"Obstacle avoider", level:"intermediate", cat:"Autonomy",
+    desc:"Students create a reactive obstacle-avoidance program using a Forever loop and a Distance Sensor. The robot must never crash and must keep moving for 60 seconds. Students choose their own turning strategy (always right, random, alternating) and must explain it.",
+    obj:"Navigate for 60 seconds without hitting any obstacle",
+    del:"Block program screenshot + written explanation of turning strategy",
+    skills:["Distance sensor block","Forever loop","If/Else if/Else chain","Turn block","Multiple conditions"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"No crashes in 60s, strategy explained, handles multiple obstacles in sequence"},
+      {score:"3/4", label:"Good", desc:"No crashes but gets stuck in corners, or strategy not written"},
+      {score:"1–2/4", label:"Developing", desc:"Crashes within 60s or robot stops moving when it hits an obstacle"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"forever"},
+      {t:"comment", l:"  // Priority 1: close wall — stop and turn"},
+      {t:"b-control", l:"if [distance sensor] < 150 mm", i:1},
+      {t:"b-motion", l:"stop driving", i:2},
+      {t:"b-motion", l:"turn right for 45 degrees", i:2},
+      {t:"comment", l:"  // Priority 2: medium distance — slow down"},
+      {t:"b-control", l:"else if [distance sensor] < 300 mm", i:1},
+      {t:"b-motion", l:"drive forward at 30%", i:2},
+      {t:"comment", l:"  // Priority 3: all clear — full speed"},
+      {t:"b-control", l:"else", i:1},
+      {t:"b-motion", l:"drive forward at 60%", i:2}
+    ],
+    solNote:"Three-zone version shown above is the ideal solution. A two-zone version (just if/else) is acceptable for 3/4.",
+    tips:[
+      "A robot that always turns the same direction will loop indefinitely in an open space — ask students to test in a corner-heavy environment.",
+      "The three-zone solution (close/medium/far) produces smoother navigation than the basic two-zone. Use this as an extension challenge.",
+      "Students who hard-code specific turn amounts (turn right 45°, always) should be challenged: 'What if the wall is diagonal?' to motivate sensor-based decisions."
+    ]
+  },
+  {
+    id:7, title:"Variable tile counter", level:"intermediate", cat:"Variables",
+    desc:"Students create a variable 'redCount' and use Change Variable by 1 inside a Forever loop triggered by the Color Sensor. A key challenge is debouncing — without a short wait after detection, one slow pass over a tile registers as many counts.",
+    obj:"Accurately count every red tile the robot crosses — zero missed, zero false positives",
+    del:"Block program showing variable blocks + screenshot of final count on screen",
+    skills:["Create variable block","Set variable to 0 block","Change variable by 1 block","Color sensor condition","Wait block for debounce","Display variable"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"Accurate count, debounce wait present, variable displayed on screen throughout"},
+      {score:"3/4", label:"Good", desc:"Mostly accurate count but over-counts (missing debounce) or variable not displayed live"},
+      {score:"1–2/4", label:"Developing", desc:"Variable not used or count is wildly inaccurate"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-operator", l:"set [redCount] to 0"},
+      {t:"b-control", l:"forever"},
+      {t:"b-looks", l:"print 'Count: ' + [redCount] on screen", i:1},
+      {t:"b-control", l:"if [color sensor] = red", i:1},
+      {t:"b-operator", l:"change [redCount] by 1", i:2},
+      {t:"comment", l:"    // Debounce: wait while still on tile"},
+      {t:"b-control", l:"wait until [color sensor] ≠ red", i:2},
+      {t:"b-control", l:"wait 0.1 seconds", i:2}
+    ],
+    solNote:"The 'wait until ≠ red' debounce is the critical block — without it a single tile can register 10+ counts.",
+    tips:[
+      "Debouncing is a real hardware engineering concept — use this task to introduce it by asking why over-counting happens.",
+      "Students who use a fixed 'wait 0.5 seconds' instead of 'wait until' will miss fast crossings. Both approaches are acceptable but discuss trade-offs.",
+      "Ask students to predict what the count will be before the 90-second run — then compare actual to predicted. This builds estimation skills."
+    ]
+  },
+  {
+    id:8, title:"My Blocks maze runner", level:"advanced", cat:"My Blocks",
+    desc:"Students define custom 'My Blocks' for each movement primitive (moveForward, turnLeft, turnRight, checkWall) with parameters where appropriate. The main program must be assembled entirely from these custom blocks — not raw motion blocks directly.",
+    obj:"Solve the full maze using a main program built entirely from My Blocks",
+    del:"Screenshots of all My Block definitions + maze completion screenshot",
+    skills:["Define My Block","My Block with input parameter","Calling a My Block","Modular program structure","Parameter usage"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"All primitives defined as My Blocks, main program uses only My Blocks, maze solved"},
+      {score:"3/4", label:"Good", desc:"Some My Blocks defined but main program still uses raw motion blocks in places"},
+      {score:"1–2/4", label:"Developing", desc:"My Blocks defined but not used, or maze not completed"}
+    ],
+    solution:[
+      {t:"b-myblock", l:"define: moveForward (cells)"},
+      {t:"comment", l:"  // 1 cell = 300 mm"},
+      {t:"b-motion", l:"drive forward for [cells × 300] mm", i:1},
+      {t:"b-myblock", l:"define: turnRight90"},
+      {t:"b-motion", l:"turn right for 90 degrees", i:1},
+      {t:"b-myblock", l:"define: turnLeft90"},
+      {t:"b-motion", l:"turn left for 90 degrees", i:1},
+      {t:"b-event", l:"when started  ← main program"},
+      {t:"comment", l:"  // Maze solution assembled from My Blocks only"},
+      {t:"b-myblock", l:"moveForward (2)", i:1},
+      {t:"b-myblock", l:"turnRight90", i:1},
+      {t:"b-myblock", l:"moveForward (1)", i:1},
+      {t:"b-myblock", l:"turnLeft90", i:1},
+      {t:"b-myblock", l:"moveForward (3)", i:1}
+    ],
+    solNote:"Each maze layout has a different solution sequence. The block definitions above are universal — the main program sequence will vary per maze.",
+    tips:[
+      "The maze sequence in the main program will differ for each student based on their maze path. Assess the My Block definitions and modular structure, not the specific sequence.",
+      "Students who define My Blocks but then call raw motion blocks in the main program should be asked: 'What's the point of defining a My Block if you don't use it?'",
+      "Introduce the idea of a 'parameter': ask students 'Can you make moveForward accept a number so it works for any distance?' — this bridges toward functions in text coding."
+    ]
+  },
+  {
+    id:9, title:"Live sensor dashboard", level:"advanced", cat:"Display & Data",
+    desc:"Students build a live-updating dashboard on the Brain screen showing 3 sensor values simultaneously. The main challenges are: preventing text overlap (using Clear Screen + row positioning), timing the update loop correctly, and reading 3 sensors in one loop cycle.",
+    obj:"All 3 sensor values visible and updating live for 60 seconds with no screen clutter",
+    del:"Block program screenshot + screenshot of the working live dashboard on screen",
+    skills:["Multiple variables","Print at row/column block","Clear Brain screen block","Wait block for timing","Forever loop","3 simultaneous sensors"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"All 3 sensors displayed, screen clears between updates, wait timer present, no overlap"},
+      {score:"3/4", label:"Good", desc:"2 of 3 sensors shown, or text overlaps due to missing Clear Screen block"},
+      {score:"1–2/4", label:"Developing", desc:"Only 1 sensor displayed or screen becomes unreadable within a few seconds"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"forever"},
+      {t:"comment", l:"  // Clear first to prevent text overlap"},
+      {t:"b-looks", l:"clear Brain screen", i:1},
+      {t:"comment", l:"  // Row 1: Distance"},
+      {t:"b-looks", l:"print 'Dist: ' + [distance sensor] mm  row 1", i:1},
+      {t:"comment", l:"  // Row 2: Color"},
+      {t:"b-looks", l:"print 'Color: ' + [color sensor]  row 2", i:1},
+      {t:"comment", l:"  // Row 3: Eye sensor"},
+      {t:"b-looks", l:"print 'Eye: ' + [left eye sensor]  row 3", i:1},
+      {t:"comment", l:"  // 0.5s refresh rate"},
+      {t:"b-control", l:"wait 0.5 seconds", i:1}
+    ],
+    solNote:"The Clear Screen block before each print cycle is the key to avoiding text pile-up. This is the #1 mistake students make.",
+    tips:[
+      "The Clear Screen block is the single most-forgotten block in this task. Walk around during work time and check for it early.",
+      "Students who set wait to 0.1s will see fast flickering — explain that 0.5s is a good human-readable refresh rate.",
+      "Excellent students can be challenged to add a 4th row with a variable they define themselves — e.g., a counter that increments every second."
+    ]
+  },
+  {
+    id:10, title:"Autonomous sumo bot", level:"advanced", cat:"Competition",
+    desc:"Students build a competitive sumo robot using a priority-based If/Else chain: (1) edge detection and escape using the Eye sensor, (2) opponent attack using the Distance sensor, (3) search rotation as the fallback. The tournament format motivates real iteration.",
+    obj:"Win best of 5 rounds — robot must never fall off the ring",
+    del:"Block program + strategy write-up explaining each If branch + round-by-round results",
+    skills:["Priority-based If/Else chain","Eye sensor for edge detection","Distance sensor for opponent","Motor speed at 100%","Iterative strategy improvement"],
+    rubric:[
+      {score:"4/4", label:"Full marks", desc:"All 3 branches present, edge detection never fails, strategy write-up documents iteration"},
+      {score:"3/4", label:"Good", desc:"Robot competes but falls off at least once (edge detection issue), or strategy doc is thin"},
+      {score:"1–2/4", label:"Developing", desc:"Robot falls off repeatedly or only has 1 behaviour branch (no strategy)"}
+    ],
+    solution:[
+      {t:"b-event", l:"when started"},
+      {t:"b-control", l:"wait 1 second  ← regulation start delay"},
+      {t:"b-control", l:"forever"},
+      {t:"comment", l:"  // PRIORITY 1 — Edge escape (highest priority)"},
+      {t:"b-control", l:"if [eye sensor] detects white", i:1},
+      {t:"b-motion", l:"drive backward for 100 mm at 100%", i:2},
+      {t:"b-motion", l:"turn right for 135 degrees", i:2},
+      {t:"comment", l:"  // PRIORITY 2 — Attack opponent"},
+      {t:"b-control", l:"else if [distance sensor] < 300 mm", i:1},
+      {t:"b-motion", l:"drive forward at 100%", i:2},
+      {t:"comment", l:"  // PRIORITY 3 — Search by rotating"},
+      {t:"b-control", l:"else", i:1},
+      {t:"b-motion", l:"set left motor to 60%", i:2},
+      {t:"b-motion", l:"set right motor to 30%", i:2}
+    ],
+    solNote:"Priority order is critical: edge escape MUST be checked before attack. A robot that prioritises attack over escape will push itself out of the ring.",
+    tips:[
+      "The 1-second start delay is required by sumo competition rules — deduct marks if missing.",
+      "The winner of the tournament does NOT automatically earn full marks. Assessment is 50% strategy document / iteration, 50% technical implementation.",
+      "Schedule 2 minutes between each round pair for students to update their blocks. Ask: 'What happened? What are you changing and why?' — this is the entire point of the task.",
+      "Remind students: the Edge Escape branch must always be first (highest priority) in the If/Else chain. A robot that doesn't escape the edge has a fatal design flaw."
+    ]
+  }
+];
+
+function render() {
+  const list = document.getElementById('tlist');
+  T.forEach((t, idx) => {
+    const el = document.createElement('div');
+    el.className = `task-section lvl-${t.level}`;
+
+    const blocksHTML = t.solution.map(b => {
+      const iClass = b.i===2?' i2':b.i===1?' i1':'';
+      return `<div class="vblock ${b.t}${iClass}">${b.l}</div>`;
+    }).join('');
+
+    const rubricHTML = t.rubric.map(r =>
+      `<div class="rubric-item"><div class="rubric-score">${r.score}</div><div class="rubric-label">${r.label}</div><div class="rubric-desc">${r.desc}</div></div>`
+    ).join('');
+
+    const tipsHTML = t.tips.map(tip =>
+      `<div class="note-item"><div class="note-dot">&#9998;</div><span>${tip}</span></div>`
+    ).join('');
+
+    el.innerHTML = `
+      <div class="task-hdr" onclick="tog(${idx})">
+        <div class="task-stripe">${String(t.id).padStart(2,'0')}</div>
+        <div class="task-hdr-main">
+          <div class="task-hdr-top">
+            <h2 class="task-title">${t.title}</h2>
+            <span class="toggle-btn">View solution <span class="arr">&#8964;</span></span>
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-${t.level}">${t.level}</span>
+            <span class="badge badge-cat">${t.cat}</span>
+          </div>
+        </div>
+      </div>
+      <div class="task-body">
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">Task overview</div>
+            <p class="desc-text">${t.desc}</p>
+            <ul class="info-list">
+              <li><span class="li-key">Objective</span>${t.obj}</li>
+              <li><span class="li-key">Deliverable</span>${t.del}</li>
+            </ul>
+            <div style="margin-top:14px">
+              <div class="panel-title">Block skills covered</div>
+              <div class="chips">${t.skills.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Grading rubric</div>
+            <div class="rubric-grid">${rubricHTML}</div>
+          </div>
+        </div>
+
+        <div class="solution-section">
+          <div class="sol-header">
+            <span class="sol-label">&#9632; Block solution</span>
+            <span class="sol-note">&#10003; ${t.solNote}</span>
+          </div>
+          <div class="block-stack">${blocksHTML}</div>
+        </div>
+
+        <div class="notes-section">
+          <div class="panel-title" style="border-bottom:1px solid #e5d090;padding-bottom:8px;margin-bottom:12px">&#128218;&nbsp; Teacher notes &amp; common mistakes</div>
+          ${tipsHTML}
+        </div>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+function tog(idx) {
+  document.querySelectorAll('.task-section')[idx].classList.toggle('open');
+}
+
+render();
+</script>
+</body>
+</html>
